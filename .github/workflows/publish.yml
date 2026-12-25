@@ -1,0 +1,28 @@
+# Publishes one of the files in this repository to npm. Each package names this workflow as its trusted publisher, so it needs no token.
+name: Publish to npm
+run-name: Publish ${{ inputs.file }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: The file to publish, for example signetsentry-server-2.2.0.tgz
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # shows npm which workflow is publishing
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Without provenance, which would say that the file was built here. It is only published here.
+      - run: npm publish "./$FILE" --access public --provenance=false
+        env:
+          FILE: ${{ inputs.file }}
